@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Эх Зохиох Урлан — 100% Төлбөргүй Нээлттэй Платформ</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --primary-dark: #172554;
+      --primary-soft: #eff6ff;
+      --accent: #d97706;
+      --accent-soft: #fffbeb;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    header.topbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), #2563eb);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.25);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .free-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid #a7f3d0;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(30, 58, 138, 0.25);
+    }
+
+    .account-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+
+    .avatar-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-accent:hover { filter: brightness(0.95); }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border-color: #cbd5e1;
+    }
+    .btn-outline:hover { background: var(--primary-soft); }
+
+    .btn-sm { padding: 6px 11px; font-size: 13px; }
+
+    main.container {
+      max-width: 1280px;
+      margin: 22px auto 50px;
+      padding: 0 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .tag-amber {
+      background: var(--accent-soft);
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .tag-green {
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid #a7f3d0;
+    }
+
+    .tag-red {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(30, 58, 138, 0.25);
+      border-color: var(--primary);
+    }
+
+    textarea.essay-box {
+      min-height: 240px;
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: var(--bg);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .step-card {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px;
+      background: var(--bg);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .step-card.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .step-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .psych-banner {
+      background: var(--accent-soft);
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      padding: 12px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .analysis-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 15px;
+      background: #fff;
+    }
+
+    .analysis-card.warn { border-left-color: var(--accent); }
+    .analysis-card.good { border-left-color: var(--success); }
+    .analysis-card.err { border-left-color: var(--danger); }
+
+    .podium {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .podium-item {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 16px;
+      text-align: center;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    }
+
+    .podium-item.rank-1 {
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    tbody tr.clickable-row:hover {
+      background: var(--primary-soft);
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .google-account-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #fff;
+      cursor: pointer;
+      margin-bottom: 8px;
+      text-align: left;
+    }
+
+    .google-account-btn:hover {
+      background: var(--primary-soft);
+      border-color: #93c5fd;
+    }
+
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .muted { color: var(--muted); font-size: 13px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">ЭЗ</div>
+        <div>
+          <h1 class="brand-title">Эх Зохиох Урлан</h1>
+          <div class="free-badge">100% Төлбөргүй • Google аккаунтаар нээлттэй</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Үндсэн цэс">
+        <button class="nav-btn active" data-mode="student" onclick="switchMode('student')">Оролцогч (Сурагч)</button>
+        <button class="nav-btn" data-mode="leaderboard" onclick="switchMode('leaderboard')">Байр эзлүүлэлт ба 5 Түвшин</button>
+        <button class="nav-btn" data-mode="admin" onclick="switchMode('admin')">Багш / Админ</button>
+      </nav>
+
+      <div class="account-box" id="topAccountArea"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. ОРОЛЦОГЧ (СУРАГЧ) ГОРИМ -->
+    <section id="view-student">
+      <div class="psych-banner">
+        <div>
+          <strong style="color:#92400e;">Сэтгэл зүйн зөвлөгөө:</strong>
+          <span id="psychTipText">Тайван амьсгал аваад сэдвээ хоёр удаа уншаарай. Эхний ноорог төгс байх албагүй — санаагаа чөлөөтэй буулгаад дараа нь сайжруулна.</span>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="nextPsychTip()">Дараагийн зөвлөгөө</button>
+      </div>
+
+      <div class="grid-2">
+        <!-- Зүүн багана: Даалгавар, 6 алхам, Эх бичих талбар -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Нээлттэй даалгавар сонгох</h2>
+              <span class="tag tag-green">Урилгын код шаардахгүй</span>
+            </div>
+            <label for="taskSelect">Сэдэв ба даалгавар</label>
+            <select id="taskSelect" onchange="onTaskChange()"></select>
+            <div id="taskMetaBox" style="margin-top:12px; padding:12px; background:var(--bg); border-radius:10px; border:1px solid var(--border);"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Эх зохион бичих 6 алхам</h2>
+              <span class="tag tag-amber">Алхмын тэмдэглэл</span>
+            </div>
+            <div class="steps-grid" id="stepsGrid"></div>
+            <div style="margin-top:12px;">
+              <label for="stepNoteInput" id="stepNoteLabel">Алхам 1-ийн тэмдэглэл</label>
+              <input type="text" id="stepNoteInput" placeholder="Энэ алхам дээрх санаа, төлөвлөгөө эсвэл баримтаа бичээрэй..." oninput="saveStepNote()" />
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Эх бичих талбар</h2>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-sm btn-outline" onclick="insertSampleDraft()">Жишиг ноорог оруулах</button>
+                <button class="btn btn-sm btn-outline" onclick="clearDraft()">Цэвэрлэх</button>
+              </div>
+            </div>
+
+            <label for="essayTitleInput">Эхийн гарчиг</label>
+            <input type="text" id="essayTitleInput" placeholder="Жишээ нь: Цахим орчин ба унших соёл" style="margin-bottom:12px;" />
+
+            <label for="essayTextarea">Эхийн агуулга</label>
+            <textarea id="essayTextarea" class="essay-box" placeholder="Эхлэл (20%), гол хэсэг (50%), төгсгөл (30%)-ийн бүтцээр эхээ бичнэ үү..." oninput="updateLiveStats()"></textarea>
+
+            <div class="stats-bar" id="liveStatsBar"></div>
+
+            <div style="margin-top:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+              <span class="muted">Илгээмэгц 4 төрлийн шинжилгээ гарч, таны Google аккаунтын түүх болон байр эзлүүлэлтэд бүртгэгдэнэ.</span>
+              <button class="btn btn-primary" onclick="submitEssayForAnalysis()">Шинжилгээ авч илгээх</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Баруун багана: 4 Төрлийн Шинжилгээ ба Миний илгээсэн эхүүд -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">4 Төрлийн Шинжилгээ</h2>
+              <span class="tag" id="latestScoreBadge">Оноо: —</span>
+            </div>
+            <div id="fourAnalysisContainer">
+              <p class="muted">Эхээ бичиж «Шинжилгээ авч илгээх» товчийг дарахад 4 төрлийн дэлгэрэнгүй шинжилгээ энд гарна.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Миний өмнөх эхүүд (Google аккаунт)</h2>
+              <span class="tag tag-green" id="mySubmissionsCount">0 эх</span>
+            </div>
+            <div id="mySubmissionsList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. БАЙР ЭЗЛҮҮЛЭЛТ БА 5 ТҮВШИН -->
+    <section id="view-leaderboard" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">5 Түвшний чадварын шатлал</h2>
+          <span class="tag tag-amber">1-р түвшин → 5-р түвшин</span>
+        </div>
+        <div class="grid-4" id="levelsInfoGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Оролцогчдын байр эзлүүлэлт</h2>
+          <span class="muted">Мөр дээр дарж тухайн оролцогчийн эх ба 4 шинжилгээг үзнэ үү</span>
+        </div>
+        <div class="podium" id="podiumGrid"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Байр</th>
+                <th>Оролцогч</th>
+                <th>Анги / Бүлэг</th>
+                <th>Түвшин</th>
+                <th>Оноо</th>
+                <th>Илгээсэн эх</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card hidden" id="selectedLeaderDetailCard">
+        <div class="card-header">
+          <h2 class="card-title" id="selectedLeaderTitle">Сонгогдсон оролцогчийн дэлгэрэнгүй</h2>
+          <button class="btn btn-sm btn-outline" onclick="closeLeaderDetail()">Хаах</button>
+        </div>
+        <div id="selectedLeaderContent"></div>
+      </div>
+    </section>
+
+    <!-- 3. БАГШ / АДМИН НЭГДСЭН ХЯНАЛТ -->
+    <section id="view-admin" class="hidden">
+      <div class="grid-4" style="margin-bottom:18px;" id="adminKpiGrid"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Оролцогчдын онооны харьцуулалт</h2>
+          </div>
+          <canvas id="scoresChart" height="190"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Түгээмэл дүрэм ба найруулгын зөвлөмж</h2>
+          </div>
+          <canvas id="issuesChart" height="190"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Шинэ нээлттэй даалгавар үүсгэх</h2>
+          <span class="tag tag-green">Бүх оролцогчид шууд харагдана</span>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label for="newTaskTitle">Сэдвийн гарчиг</label>
+            <input type="text" id="newTaskTitle" placeholder="Жишээ нь: Ном уншихын үнэ цэн" />
+          </div>
+          <div>
+            <label for="newTaskStyle">Эхийн хэв маяг</label>
+            <select id="newTaskStyle">
+              <option value="Эргэцүүлэмж">Эргэцүүлэмж</option>
+              <option value="Тайлбарламж">Тайлбарламж</option>
+              <option value="Ятган итгүүлэх">Ятган итгүүлэх</option>
+              <option value="Хүүрнэмж">Хүүрнэмж</option>
+              <option value="Тоочимж">Тоочимж</option>
+            </select>
+          </div>
+          <div>
+            <label for="newTaskWordRange">Үгийн тооны хязгаар</label>
+            <input type="text" id="newTaskWordRange" value="180-240" />
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:12px;">
+          <div>
+            <label for="newTaskTone">Өнгө аяс</label>
+            <input type="text" id="newTaskTone" value="Хүндэтгэлтэй, эргэцүүлсэн, бүтээлч" />
+          </div>
+          <div>
+            <label for="newTaskEvidence">Баримт / эшлэлийн чиглэл</label>
+            <input type="text" id="newTaskEvidence" value="Уншсан ном, судалгаа эсвэл амьдралын бодит баримт" />
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <label for="newTaskPrompt">Даалгаврын заавар</label>
+          <textarea id="newTaskPrompt" rows="2" placeholder="Сурагчдад өгөх тодорхой заавар..."></textarea>
+        </div>
+        <div style="margin-top:12px;">
+          <button class="btn btn-primary" onclick="createNewTask()">Даалгавар нийтлэх</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Бүх оролцогчийн эх, 4 шинжилгээ ба багшийн үнэлгээ</h2>
+          <span class="tag">Төвлөрсөн хяналт</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="adminSubmissionSelect">Хянах эх / оролцогчийг сонгох</label>
+            <select id="adminSubmissionSelect" onchange="renderAdminSelectedSubmission()"></select>
+            <div id="adminSubmissionPreview" style="margin-top:14px;"></div>
+          </div>
+          <div>
+            <label for="adminCustomScore">Оноо тохируулах (0–100)</label>
+            <input type="number" id="adminCustomScore" min="0" max="100" style="margin-bottom:12px;" />
+
+            <label for="adminTeacherFeedback">Багш / Админы нэмэлт санал, зөвлөмж</label>
+            <textarea id="adminTeacherFeedback" rows="5" placeholder="Сурагчийн эхэд өгөх хувийн зөвлөмж, сайжруулах саналаа бичнэ үү..."></textarea>
+
+            <div style="margin-top:12px;">
+              <button class="btn btn-success" onclick="saveAdminReview()">Оноо ба санал хадгалах</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- GOOGLE АККАУНТААР НЭВТРЭХ / БҮРТГҮҮЛЭХ ЦОНХ -->
+  <div class="modal-backdrop" id="googleAuthModal">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 class="card-title">Google аккаунтаар нэвтрэх</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeAuthModal()">✕</button>
+      </div>
+      <p class="muted" style="margin-top:0;">
+        100% төлбөргүй, урилгын кодгүй нээлттэй систем. Google аккаунтаар нэвтэрснээр таны бүртгэл, эхүүд болон 4 төрлийн шинжилгээ хадгалагдаж, дахин ороход шууд сэргэнэ.
+      </p>
+
+      <div style="margin-bottom:14px;">
+        <label>Бэлэн Google аккаунтаас сонгох</label>
+        <div id="presetGoogleAccounts"></div>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+
+      <label>Эсвэл өөрийн Google аккаунт / нэрээр шинээр нэвтрэх</label>
+      <div style="margin-bottom:10px;">
+        <label for="authEmailInput">Google имэйл хаяг</label>
+        <input type="email" id="authEmailInput" placeholder="жишээ: bat.suvd@gmail.com" />
+      </div>
+      <div class="grid-2" style="gap:10px; margin-bottom:12px;">
+        <div>
+          <label for="authNameInput">Овог, нэр</label>
+          <input type="text" id="authNameInput" placeholder="Жишээ: Б. Сувд" />
+        </div>
+        <div>
+          <label for="authGroupInput">Анги / Бүлэг</label>
+          <input type="text" id="authGroupInput" placeholder="Жишээ: 10а, Оюутан, Чөлөөт" />
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="loginWithCustomGoogle()">
+        Google аккаунтаар үргэлжлүүлэх
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'eh_zohioh_urlan_open_v1';
+
+    const LEVELS = [
+      { level: 1, name: '1-р түвшин • Эхлэгч', minScore: 0, desc: 'Санаагаа илэрхийлж эхэлж буй; бүтэц болон зөв бичих дүрэмд дэмжлэг шаардлагатай.' },
+      { level: 2, name: '2-р түвшин • Суралцагч', minScore: 55, desc: 'Үндсэн санаагаа гаргадаг ч давталт, найруулга эсвэл зарим дүрмийн алдаа гардаг.' },
+      { level: 3, name: '3-р түвшин • Бүтээгч', minScore: 70, desc: 'Эхлэл, гол, төгсгөлийн бүтцийг барьж, баримт болон зөв бичих дүрмийг зохистой хэрэглэдэг.' },
+      { level: 4, name: '4-р түвшин • Ур чадвартай', minScore: 82, desc: 'Үгийн сан баялаг, давталт бага, сэдэв-зорилго болон хэв маягт нийцсэн цэгцтэй эх бичдэг.' },
+      { level: 5, name: '5-р түвшин • Мастер зохиогч', minScore: 92, desc: 'Гүн эргэцүүлэл, оновчтой дүрслэл/баримт, өндөр найруулгын соёлтой шилдэг бичвэр туурвидаг.' }
+    ];
+
+    const PSYCH_TIPS = [
+      'Тайван амьсгал аваад сэдвээ хоёр удаа уншаарай. Эхний ноорог төгс байх албагүй — санаагаа чөлөөтэй буулгаад дараа нь сайжруулна.',
+      'Эхлэл (20%), гол хэсэг (50%), төгсгөл (30%) гэсэн харьцааг бодож, гол хэсэгтээ заавал баримт эсвэл жишээ оруулаарай.',
+      'Нэг үгийг хэт олон удаа давтахаас сэргийлж, ойролцоо утгат үг эсвэл өөр өгүүлбэрийн бүтцээр солин бичээрэй.',
+      'Бичиж дууссаны дараа эхээ чангаар уншиж үзвэл тасарсан санаа, илүүц үг, зөв бичих алдаа амархан мэдэгддэг.'
+    ];
+
+    const SIX_STEPS = [
+      { step: 1, title: '1. Эргэцүүлэн бодох', hint: 'Сэдвийн мөн чанар, өөрийн байр суурь, уншигчид юу хүргэхээ тунгаана.' },
+      { step: 2, title: '2. Төлөвлөгөө гаргах', hint: 'Эхлэл (20%), гол хэсэг (50%), төгсгөл (30%)-ийн гол санааг хуваарилна.' },
+      { step: 3, title: '3. Баримт, эшлэл сонгох', hint: 'Даалгаварт тохирсон бодит баримт, жишээ, эшлэлээ бэлтгэнэ.' },
+      { step: 4, title: '4. Эх бичих', hint: 'Хэв маяг ба өнгө аясаа барьж, догол мөр бүрд нэг гол санаа гарган бичнэ.' },
+      { step: 5, title: '5. Өөрөө хянах', hint: 'Зөв бичих дүрэм, давхардсан үг, үгийн тооны хязгаарыг нягтална.' },
+      { step: 6, title: '6. Сайжруулах', hint: 'Шинжилгээний зөвлөмжийн дагуу үг хэллэг, холбоос, төгсгөлөө улам төгөлдөржүүлнэ.' }
+    ];
+
+    const SPELLING_RULES = [
+      { wrong: 'хүүхэдүүд', right: 'хүүхдүүд', rule: 'Гээгдэх эгшгийн дүрэм (э → үү/ий/уу өөрчлөлт болон олон тооны нөхцөл)' },
+      { wrong: 'эцэгүүд', right: 'эцгүүд', rule: 'Гээгдэх эгшгийн дүрэм (эгшиг гээгдэж гийгүүлэгч нийлнэ)' },
+      { wrong: 'сургуульийн', right: 'сургуулийн', rule: 'Зөөлний тэмдгийн дүрэм (зөөлний тэмдгийн өмнө эгшиг ороход "ь" хэвээр үлдэнэ)' },
+      { wrong: 'оюутаны', right: 'оюутны', rule: 'Гээгдэх эгшгийн дүрэм ("оюутан + ы" → "оюутны")' },
+      { wrong: 'ажилчид', right: 'ажилчид', rule: 'Зөв бичигдсэн жишиг үг' },
+      { wrong: 'хэзээч', right: 'хэзээ ч', rule: 'Сул үг "ч"-г тусад нь бичих дүрэм' },
+      { wrong: 'яагаадвэ', right: 'яагаад вэ', rule: 'Асуух сул үг "вэ"-г зайнаас тусад нь бичих дүрэм' },
+      { wrong: 'ирлээдээ', right: 'ирлээ дээ', rule: 'Сул үг "дээ"-г тусад нь бичих дүрэм' },
+      { wrong: 'болноо', right: 'болно оо', rule: 'Сул үг "оо"-г тусад нь бичих дүрэм' },
+      { wrong: 'мэдэхгүйэ', right: 'мэдэхгүй ээ', rule: 'Үгүйсгэх ба сул үгийн ялгаа' },
+      { wrong: 'хэрэгтэйюу', right: 'хэрэгтэй юу', rule: 'Асуух сул үг "юу"-г тусад нь бичих дүрэм' },
+      { wrong: 'байгааюу', right: 'байгаа юу', rule: 'Асуух сул үг "юу"-г тусад нь бичих дүрэм' },
+      { wrong: 'зөвлөгөөгөө', right: 'зөвлөгөөгөө', rule: 'Эгшиг зохицох ёс ба тусахын/эзэхийг заах хэлбэр' }
+    ];
+
+    const DEFAULT_STATE = {
+      currentMode: 'student',
+      currentUserEmail: 'tsetseg.b@gmail.com',
+      users: {
+        'tsetseg.b@gmail.com': {
+          email: 'tsetseg.b@gmail.com',
+          name: 'Б. Цэцэг',
+          group: '10а анги',
+          avatar: 'Ц'
+        },
+        'munkh.d@gmail.com': {
+          email: 'munkh.d@gmail.com',
+          name: 'Д. Мөнх-Эрдэнэ',
+          group: '10б анги',
+          avatar: 'М'
+        },
+        'ariun.g@gmail.com': {
+          email: 'ariun.g@gmail.com',
+          name: 'Г. Ариунзаяа',
+          group: '9а анги',
+          avatar: 'А'
+        },
+        'temuulen.o@gmail.com': {
+          email: 'temuulen.o@gmail.com',
+          name: 'О. Тэмүүлэн',
+          group: 'Чөлөөт оролцогч',
+          avatar: 'Т'
+        }
+      },
+      tasks: [
+        {
+          id: 'task-1',
+          title: 'Цахим ертөнц ба жинхэнэ нөхөрлөл',
+          style: 'Эргэцүүлэмж',
+          wordRange: '150-240',
+          tone: 'Эргэцүүлсэн, хүндэтгэлтэй, тэнцвэртэй',
+          evidence: 'Өдөр тутмын харилцааны жишээ эсвэл судалгааны баримт',
+          prompt: 'Цахим сүлжээний хурдацтай хөгжил нь өсвөр үеийнхний нөхөрлөлд хэрхэн нөлөөлж буйг эргэцүүлэн бичнэ үү.'
+        },
+        {
+          id: 'task-2',
+          title: 'Эх хэлний үгийн сангийн баялаг ба соёл',
+          style: 'Ятган итгүүлэх',
+          wordRange: '160-250',
+          tone: 'Итгэл үнэмшилтэй, уриалсан, тодорхой',
+          evidence: 'Монгол хэлний зүйр цэцэн үг, уран зохиол эсвэл бодит жишээ',
+          prompt: 'Хар ярианы хэт хялбарчилсан үгсээс татгалзаж, эх хэлээ цэвэр цэгцтэй хэрэглэхийн ач холбогдлыг баримттайгаар дэвшүүлэн бичнэ үү.'
+        },
+        {
+          id: 'task-3',
+          title: 'Миний хамгийн их суралцсан өдөр',
+          style: 'Хүүрнэмж',
+          wordRange: '120-210',
+          tone: 'Чин сэтгэлийн, амьд, дүрслэлтэй',
+          evidence: 'Тухайн өдрийн үйл явдал, өөрчлөлт, ухаарал',
+          prompt: 'Алдаа гаргасан эсвэл шинэ зүйл туршсан нэг өдрийн үйл явдлыг дарааллаар нь хүүрнэн бичнэ үү.'
+        }
+      ],
+      selectedTaskId: 'task-1',
+      activeStep: 1,
+      stepNotes: {
+        'tsetseg.b@gmail.com': { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' }
+      },
+      submissions: []
+    };
+
+    function seedInitialSubmissions(state) {
+      if (state.submissions.length > 0) return;
+      const samples = [
+        {
+          email: 'munkh.d@gmail.com',
+          name: 'Д. Мөнх-Эрдэнэ',
+          group: '10б анги',
+          taskId: 'task-1',
+          title: 'Дэлгэцийн цаанаас уулзах нь',
+          text: 'Өнөөдөр бид өдөр бүр олон арван хүнтэй цахимаар холбогддог ч жинхэнэ яриа өрнүүлэх цаг улам цөөрч байна. Цахим харилцаа зай товчилдог нь үнэн боловч нүүр тулсан уулзалт хүний сэтгэлийн нарийн мэдрэмжийг илүү гүн ойлгуулдаг. Судалгаагаар залуусын харилцааны дийлэнх хэсэг богино зурваст шилжсэн байна. Тиймээс бид цахим хэрэгслийг зөвхөн туслах хэрэгсэл болгож, бодит нөхөрлөлөө цаг гарган тэтгэх хэрэгтэй.',
+          teacherFeedback: 'Эхлэл, гол, төгсгөлийн уялдаа сайн байна. Төгсгөлийн санаагаа илүү тодорхой жишээгээр баяжуулаарай.'
+        },
+        {
+          email: 'tsetseg.b@gmail.com',
+          name: 'Б. Цэцэг',
+          group: '10а анги',
+          taskId: 'task-1',
+          title: 'Цахим харилцаа ба сэтгэлийн ойртол',
+          text: 'Цахим орчин бидэнд хэзээ ч, хаанаас ч мэдээлэл солилцох өргөн боломж нээсэн. Гэвч хурдан мессеж, богино эможи нь хүний бодлыг бүрэн гүйцэд илэрхийлж чаддаггүй талтай. Миний хувьд дотнын найзтайгаа утсаар биш, хамт алхаж ярилцахад илүү олон шинэ санаа төрдөг. Жинхэнэ нөхөрлөл нь урт хугацааны итгэл, харилцан хүндэтгэл дээр тогтдог тул дэлгэцийн цаана үлдээлгүй бодитоор хамт байцгаая.',
+          teacherFeedback: 'Сэдэв, зорилго маш тодорхой, өнгө аяс тэнцвэртэй байна.'
+        },
+        {
+          email: 'ariun.g@gmail.com',
+          name: 'Г. Ариунзаяа',
+          group: '9а анги',
+          taskId: 'task-3',
+          title: 'Анх удаа илтгэл тавьсан өдөр',
+          text: 'Өнгөрсөн долоо хоногт би ангийнхаа өмнө анх удаа бие даасан илтгэл тавьсан. Эхэндээ догдлоод хоолой бага зэрэг чичирч байсан ч төлөвлөгөөгөө харж гүнзгий амьсгал авснаар тайвширсан. Бэлдсэн жишээгээ тайлбарлахад ангийнхан анхааралтай сонсож, асуулт тавьсан нь надад урам өгсөн. Энэ өдөр би бэлтгэлтэй байх нь айдас давах гол түлхүүр гэдгийг ойлгосон.',
+          teacherFeedback: 'Хүүрнэх дараалал цэгцтэй, сэтгэл хөдлөлийн өөрчлөлтийг зөв гаргасан байна.'
+        },
+        {
+          email: 'temuulen.o@gmail.com',
+          name: 'О. Тэмүүлэн',
+          group: 'Чөлөөт оролцогч',
+          taskId: 'task-2',
+          title: 'Эх хэлний үгийн сан ба бидний сонголт',
+          text: 'Хэл бол тухайн ард түмний сэтгэлгээний толь юм. Бид өдөр тутамдаа оновчтой үг сонгож хэрэглэвэл бодол маань ч цэгцэрдэг. Зарим үед ярианы хэлэнд хэт ерөнхий үг олон давтагдах нь санааг бүдгэрүүлдэг. Эх хэлээ хайрлан хамгаална гэдэг нь өдөр тутмын бичвэр, яриа бүрдээ анхааралтай хандахаас эхэлнэ.',
+          teacherFeedback: 'Зорилгодоо нийцсэн сайхан эргэцүүлэл байна.'
+        }
+      ];
+
+      samples.forEach((s, idx) => {
+        const task = state.tasks.find(t => t.id === s.taskId) || state.tasks[0];
+        const analysis = analyzeEssayText(s.title, s.text, task);
+        state.submissions.push({
+          id: 'sub-seed-' + (idx + 1),
+          email: s.email,
+          name: s.name,
+          group: s.group,
+          taskId: task.id,
+          taskTitle: task.title,
+          title: s.title,
+          text: s.text,
+          createdAt: new Date(Date.now() - (4 - idx) * 3600000).toISOString(),
+          analysis,
+          customScore: null,
+          teacherFeedback: s.teacherFeedback
+        });
+      });
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            ...DEFAULT_STATE,
+            ...parsed,
+            users: { ...DEFAULT_STATE.users, ...(parsed.users || {}) },
+            stepNotes: { ...DEFAULT_STATE.stepNotes, ...(parsed.stepNotes || {}) }
+          };
+        }
+      } catch (e) {
+        console.warn('Storage load error:', e);
+      }
+      const fresh = structuredClone(DEFAULT_STATE);
+      seedInitialSubmissions(fresh);
+      saveState(fresh);
+      return fresh;
+    }
+
+    function saveState(nextState) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+    }
+
+    let appState = loadState();
+    let psychTipIndex = 0;
+    let selectedLeaderEmail = null;
+    let scoresChartInstance = null;
+    let issuesChartInstance = null;
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        appState = loadState();
+        renderAll();
+      }
+    });
+
+    function getCurrentUser() {
+      return appState.users[appState.currentUserEmail] || Object.values(appState.users)[0];
+    }
+
+    function getLevelByScore(score) {
+      let matched = LEVELS[0];
+      for (const lvl of LEVELS) {
+        if (score >= lvl.minScore) matched = lvl;
+      }
+      return matched;
+    }
+
+    function tokenizeWords(text) {
+      const matches = (text || '').toLowerCase().match(/[а-яөүёa-z0-9-]+/gi);
+      return matches ? matches.filter(w => w.length > 0) : [];
+    }
+
+    function analyzeEssayText(title, text, task) {
+      const cleanText = (text || '').trim();
+      const words = tokenizeWords(cleanText);
+      const totalWords = words.length;
+      const uniqueWordsSet = new Set(words);
+      const uniqueWordsCount = uniqueWordsSet.size;
+      const paragraphs = cleanText
+        ? cleanText.split(/\n\s*\n|\n/).map(p => p.trim()).filter(Boolean)
+        : [];
+      const paragraphCount = paragraphs.length;
+
+      // 1. Үгийн сангийн судалгаа
+      const richnessRatio = totalWords > 0 ? Math.round((uniqueWordsCount / totalWords) * 100) : 0;
+      const avgWordLen = totalWords > 0
+        ? (words.reduce((acc, w) => acc + w.length, 0) / totalWords).toFixed(1)
+        : '0.0';
+      const richTerms = words.filter(w => w.length >= 7);
+      const figurativeDetected = /зүйрл|адил|мэт|шиг|толь|туяа|гэрэл|сэтгэл|ухаарал/i.test(cleanText);
+
+      // 2. Давхардсан үгийн судалгаа
+      const stopWords = new Set(['ба', 'болон', 'нь', 'гэж', 'гэсэн', 'даа', 'дээ', 'доо', 'руу', 'рүү', 'ийн', 'ын', 'ийг', 'ыг', 'ээр', 'аар', 'оор', 'өөр', 'тай', 'тэй', 'той', 'д', 'т', 'вэ', 'уу', 'үү', 'юу', 'ч']);
+      const freqMap = {};
+      words.forEach(w => {
+        if (!stopWords.has(w) && w.length >= 2) {
+          freqMap[w] = (freqMap[w] || 0) + 1;
+        }
+      });
+      const repeatedWords = Object.entries(freqMap)
+        .filter(([, count]) => count >= 2)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8)
+        .map(([word, count]) => ({ word, count }));
+
+      // 3. Зөв бичих дүрмийн чадвар
+      const spellingIssues = [];
+      words.forEach(w => {
+        const found = SPELLING_RULES.find(r => r.wrong === w && r.wrong !== r.right);
+        if (found && !spellingIssues.some(item => item.wrong === found.wrong)) {
+          spellingIssues.push(found);
+        }
+      });
+      if (/хүүхэдүүд/i.test(cleanText) && !spellingIssues.some(i => i.wrong === 'хүүхэдүүд')) {
+        spellingIssues.push({
+          wrong: 'хүүхэдүүд',
+          right: 'хүүхдүүд',
+          rule: 'Гээгдэх эгшгийн дүрэм ("хүүхэд + ууд" → "хүүхдүүд")'
+        });
+      }
+
+      // 4. Агуулгын тухай зөвлөмж
+      const [minW, maxW] = (task?.wordRange || '120-250').split('-').map(n => parseInt(n, 10) || 0);
+      const inRange = totalWords >= minW && (maxW === 0 || totalWords <= maxW);
+      const hasStructure = paragraphCount >= 3;
+      const hasTitle = (title || '').trim().length >= 3;
+
+      let score = 55;
+      if (hasTitle) score += 6;
+      if (inRange) score += 12;
+      else if (totalWords >= Math.max(40, minW * 0.6)) score += 6;
+      if (hasStructure) score += 10;
+      if (richnessRatio >= 58) score += 8;
+      if (figurativeDetected || richTerms.length >= 6) score += 5;
+      score -= Math.min(20, spellingIssues.length * 6);
+      score -= Math.min(12, repeatedWords.filter(r => r.count >= 4).length * 4);
+      score = Math.max(25, Math.min(99, score));
+
+      const level = getLevelByScore(score);
+
+      const contentSuggestions = [];
+      if (!hasTitle) contentSuggestions.push('Эхдээ сэдвийн агуулгыг товч илэрхийлсэн гарчиг өгөөрэй.');
+      if (!inRange) contentSuggestions.push(`Зорилтот үгийн хязгаар (${task?.wordRange || '120-250'} үг)-т ойртуулан бичвэл оноо нэмэгдэнэ (одоо ${totalWords} үг).`);
+      if (!hasStructure) contentSuggestions.push('Эхлэл, гол хэсэг, төгсгөлийг тусдаа догол мөрөөр (дор хаяж 3 догол мөр) зааглаж бичээрэй.');
+      if (!figurativeDetected) contentSuggestions.push(`"${task?.style || 'Эргэцүүлэмж'}" хэв маягт тохирсон бодит жишээ эсвэл уран дүрслэл нэмбэл илүү үнэмшилтэй болно.`);
+      if (contentSuggestions.length === 0) {
+        contentSuggestions.push('Сэдэв, зорилго, бүтэц болон өнгө аяс сайн уялдсан байна. Дүгнэлтийн өгүүлбэрээ улам тод томъёолж бататгаарай.');
+      }
+
+      return {
+        score,
+        level: level.level,
+        levelName: level.name,
+        vocabulary: {
+          totalWords,
+          uniqueWordsCount,
+          richnessRatio,
+          avgWordLen,
+          richExamples: Array.from(new Set(richTerms)).slice(0, 6),
+          note: richnessRatio >= 60
+            ? 'Үгийн сангийн олон талт байдал сайн байна.'
+            : 'Ойролцоо утгат үг болон шинэ нэр томьёо нэмж үгийн сангаа баяжуулаарай.'
+        },
+        repetition: {
+          repeatedWords,
+          note: repeatedWords.length === 0
+            ? 'Анхаарал татахуйц үгийн давталт илэрсэнгүй.'
+            : 'Давтагдсан үгсийг өөр үгээр солих эсвэл өгүүлбэрийн холбоосыг өөрчлөхийг зөвлөе.'
+        },
+        spelling: {
+          issues: spellingIssues,
+          note: spellingIssues.length === 0
+            ? 'Шалгагдсан зөв бичих дүрмийн тодорхой алдаа илэрсэнгүй.'
+            : `${spellingIssues.length} зөв бичих дүрмийн зөвлөмж олдлоо.`
+        },
+        content: {
+          paragraphCount,
+          inRange,
+          style: task?.style || 'Эргэцүүлэмж',
+          tone: task?.tone || 'Тодорхой',
+          suggestions: contentSuggestions
+        }
+      };
+    }
+
+    function getEffectiveScore(sub) {
+      return typeof sub.customScore === 'number' && !Number.isNaN(sub.customScore)
+        ? sub.customScore
+        : sub.analysis.score;
+    }
+
+    function switchMode(mode) {
+      appState.currentMode = mode;
+      saveState(appState);
+      renderAll();
+    }
+
+    function renderTopBar() {
+      const user = getCurrentUser();
+      const userSubs = appState.submissions.filter(s => s.email === user.email);
+      const bestScore = userSubs.length
+        ? Math.max(...userSubs.map(getEffectiveScore))
+        : 0;
+      const lvl = getLevelByScore(bestScore);
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === appState.currentMode);
+      });
+
+      document.getElementById('topAccountArea').innerHTML = `
+        <div class="user-chip">
+          <div class="avatar-circle">${user.avatar || user.name.charAt(0)}</div>
+          <div>
+            <div style="font-weight:700; line-height:1.15;">${escapeHtml(user.name)}</div>
+            <div class="muted" style="font-size:11px;">${escapeHtml(user.email)} • ${escapeHtml(user.group)} • Т-${lvl.level}</div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="openAuthModal()">Google-ээр нэвтрэх / Солих</button>
+      `;
+    }
+
+    function openAuthModal() {
+      const container = document.getElementById('presetGoogleAccounts');
+      const usersList = Object.values(appState.users);
+      container.innerHTML = usersList.map(u => {
+        const active = u.email === appState.currentUserEmail;
+        return `
+          <button class="google-account-btn" onclick="selectPresetGoogleAccount('${escapeAttr(u.email)}')">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="avatar-circle">${u.avatar || u.name.charAt(0)}</div>
+              <div>
+                <div style="font-weight:700; font-size:14px;">${escapeHtml(u.name)} ${active ? '<span class="tag tag-green">Идэвхтэй</span>' : ''}</div>
+                <div class="muted">${escapeHtml(u.email)} • ${escapeHtml(u.group)}</div>
+              </div>
+            </div>
+            <span class="tag">Нэвтрэх</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('googleAuthModal').classList.add('open');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('googleAuthModal').classList.remove('open');
+    }
+
+    function selectPresetGoogleAccount(email) {
+      appState.currentUserEmail = email;
+      if (!appState.stepNotes[email]) {
+        appState.stepNotes[email] = { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' };
+      }
+      saveState(appState);
+      closeAuthModal();
+      renderAll();
+    }
+
+    function loginWithCustomGoogle() {
+      const emailRaw = document.getElementById('authEmailInput').value.trim().toLowerCase();
+      const nameRaw = document.getElementById('authNameInput').value.trim();
+      const groupRaw = document.getElementById('authGroupInput').value.trim() || 'Нээлттэй оролцогч';
+
+      if (!emailRaw || !emailRaw.includes('@')) {
+        alert('Хүчинтэй Google имэйл хаяг оруулна уу.');
+        return;
+      }
+
+      if (!appState.users[emailRaw]) {
+        const derivedName = nameRaw || emailRaw.split('@')[0];
+        appState.users[emailRaw] = {
+          email: emailRaw,
+          name: derivedName,
+          group: groupRaw,
+          avatar: derivedName.charAt(0).toUpperCase()
+        };
+      } else if (nameRaw || groupRaw) {
+        if (nameRaw) appState.users[emailRaw].name = nameRaw;
+        if (groupRaw) appState.users[emailRaw].group = groupRaw;
+      }
+
+      if (!appState.stepNotes[emailRaw]) {
+        appState.stepNotes[emailRaw] = { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' };
+      }
+
+      appState.currentUserEmail = emailRaw;
+      saveState(appState);
+      document.getElementById('authEmailInput').value = '';
+      document.getElementById('authNameInput').value = '';
+      document.getElementById('authGroupInput').value = '';
+      closeAuthModal();
+      renderAll();
+    }
+
+    function nextPsychTip() {
+      psychTipIndex = (psychTipIndex + 1) % PSYCH_TIPS.length;
+      document.getElementById('psychTipText').textContent = PSYCH_TIPS[psychTipIndex];
+    }
+
+    function renderStudentView() {
+      const taskSelect = document.getElementById('taskSelect');
+      taskSelect.innerHTML = appState.tasks.map(t =>
+        `<option value="${t.id}" ${t.id === appState.selectedTaskId ? 'selected' : ''}>${escapeHtml(t.title)} (${escapeHtml(t.style)})</option>`
+      ).join('');
+
+      const currentTask = appState.tasks.find(t => t.id === appState.selectedTaskId) || appState.tasks[0];
+      if (currentTask) {
+        appState.selectedTaskId = currentTask.id;
+        document.getElementById('taskMetaBox').innerHTML = `
+          <div style="font-weight:700; margin-bottom:6px;">${escapeHtml(currentTask.prompt)}</div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; font-size:12px;">
+            <span class="tag">Хэв маяг: ${escapeHtml(currentTask.style)}</span>
+            <span class="tag tag-amber">Үгийн тоо: ${escapeHtml(currentTask.wordRange)}</span>
+            <span class="tag tag-green">Өнгө аяс: ${escapeHtml(currentTask.tone)}</span>
+          </div>
+          <div class="muted" style="margin-top:6px;">Баримт / эшлэлийн чиглэл: ${escapeHtml(currentTask.evidence)}</div>
+        `;
+      }
+
+      const user = getCurrentUser();
+      const userNotes = appState.stepNotes[user.email] || { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' };
+
+      document.getElementById('stepsGrid').innerHTML = SIX_STEPS.map(s => `
+        <div class="step-card ${appState.activeStep === s.step ? 'active' : ''}" onclick="selectStep(${s.step})">
+          <div class="step-num">Алхам ${s.step}</div>
+          <div style="font-weight:700; font-size:13px; margin:2px 0;">${escapeHtml(s.title.replace(/^\d+\.\s*/, ''))}</div>
+          <div class="muted" style="font-size:12px;">${escapeHtml(s.hint)}</div>
+        </div>
+      `).join('');
+
+      const activeStepObj = SIX_STEPS.find(s => s.step === appState.activeStep) || SIX_STEPS[0];
+      document.getElementById('stepNoteLabel').textContent = `${activeStepObj.title} — тэмдэглэл`;
+      document.getElementById('stepNoteInput').value = userNotes[activeStepObj.step] || '';
+
+      updateLiveStats();
+      renderMySubmissions();
+    }
+
+    function selectStep(stepNum) {
+      appState.activeStep = stepNum;
+      saveState(appState);
+      renderStudentView();
+    }
+
+    function saveStepNote() {
+      const user = getCurrentUser();
+      if (!appState.stepNotes[user.email]) {
+        appState.stepNotes[user.email] = { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' };
+      }
+      appState.stepNotes[user.email][appState.activeStep] = document.getElementById('stepNoteInput').value;
+      saveState(appState);
+    }
+
+    function onTaskChange() {
+      appState.selectedTaskId = document.getElementById('taskSelect').value;
+      saveState(appState);
+      renderStudentView();
+    }
+
+    function insertSampleDraft() {
+      document.getElementById('essayTitleInput').value = 'Цахим харилцаа ба унших соёлын эргэцүүлэл';
+      document.getElementById('essayTextarea').value =
+        'Бидний өдөр тутмын амьдралд цахим холбоо хурдсахын хэрээр бодол санаагаа гүнзгий боловсруулах дадал зарим талаар суларч байна. Богино зурвас хурдан хариу өгдөг ч нарийн утга санааг гүйцэд илэрхийлэхэд дутагдалтай.\n\n' +
+        'Жишээлбэл, ном унших эсвэл удаан ярилцах үед хүн өөрийн байр суурийг нягталж, шинэ баримттай харьцуулах боломжтой болдог. Сургуулийн орчинд ч хүүхэдүүд өөрийн үзэл бодлоо цэгцтэй бичиж сурвал ухамсартай шийдвэр гаргахад суралцана.\n\n' +
+        'Тиймээс цахим хэрэгслийг зөв зохистой ашиглаж, бодол эргэцүүлэх цагийг өөртөө зориулах нь чанартай бичвэр туурвих болон өөрийгөө хөгжүүлэх үндэс болно.';
+      updateLiveStats();
+    }
+
+    function clearDraft() {
+      document.getElementById('essayTitleInput').value = '';
+      document.getElementById('essayTextarea').value = '';
+      updateLiveStats();
+    }
+
+    function updateLiveStats() {
+      const text = document.getElementById('essayTextarea').value || '';
+      const words = tokenizeWords(text);
+      const uniqueCount = new Set(words).size;
+      const paraCount = text.trim()
+        ? text.trim().split(/\n\s*\n|\n/).map(p => p.trim()).filter(Boolean).length
+        : 0;
+      const task = appState.tasks.find(t => t.id === appState.selectedTaskId) || appState.tasks[0];
+      const [minW, maxW] = (task?.wordRange || '120-250').split('-').map(n => parseInt(n, 10) || 0);
+      const okRange = words.length >= minW && (maxW === 0 || words.length <= maxW);
+
+      document.getElementById('liveStatsBar').innerHTML = `
+        <span><strong>Нийт үг:</strong> <span class="${okRange ? 'tag-green' : 'tag-amber'}" style="padding:2px 8px; border-radius:999px;">${words.length}</span> (зорилт: ${task?.wordRange || '120-250'})</span>
+        <span><strong>Ялгаатай үг:</strong> <strong>${uniqueCount}</strong></span>
+        <span><strong>Догол мөр:</strong> <strong>${paraCount}</strong></span>
+      `;
+    }
+
+    function submitEssayForAnalysis() {
+      const user = getCurrentUser();
+      const task = appState.tasks.find(t => t.id === appState.selectedTaskId) || appState.tasks[0];
+      const title = document.getElementById('essayTitleInput').value.trim() || `${task.title} — Ноорог`;
+      const text = document.getElementById('essayTextarea').value.trim();
+
+      if (tokenizeWords(text).length < 15) {
+        alert('Шинжилгээ хийхийн тулд дор хаяж 15 үгтэй эх бичнэ үү.');
+        return;
+      }
+
+      const analysis = analyzeEssayText(title, text, task);
+      const newSub = {
+        id: 'sub-' + Date.now(),
+        email: user.email,
+        name: user.name,
+        group: user.group,
+        taskId: task.id,
+        taskTitle: task.title,
+        title,
+        text,
+        createdAt: new Date().toISOString(),
+        analysis,
+        customScore: null,
+        teacherFeedback: ''
+      };
+
+      appState.submissions.unshift(newSub);
+      saveState(appState);
+      renderFourAnalysis(newSub);
+      renderMySubmissions();
+      renderTopBar();
+      renderLeaderboardView();
+      renderAdminView();
+    }
+
+    function renderFourAnalysis(sub) {
+      if (!sub) return;
+      const score = getEffectiveScore(sub);
+      const lvl = getLevelByScore(score);
+      const a = sub.analysis;
+
+      document.getElementById('latestScoreBadge').textContent = `Оноо: ${score} • ${lvl.name}`;
+
+      const repHtml = a.repetition.repeatedWords.length
+        ? a.repetition.repeatedWords.map(r => `<span class="tag tag-amber" style="margin:2px;">${escapeHtml(r.word)} (${r.count} удаа)</span>`).join(' ')
+        : `<span class="tag tag-green">Давталт бага</span>`;
+
+      const spellHtml = a.spelling.issues.length
+        ? a.spelling.issues.map(i => `
+            <div style="margin-bottom:8px; padding:8px; background:var(--danger-soft); border-radius:8px; font-size:13px;">
+              <div><strong style="color:var(--danger);">${escapeHtml(i.wrong)}</strong> → <strong style="color:var(--success);">${escapeHtml(i.right)}</strong></div>
+              <div class="muted">${escapeHtml(i.rule)}</div>
+            </div>
+          `).join('')
+        : `<div class="tag tag-green">Зөв бичих дүрмийн алдаа илрээгүй</div>`;
+
+      const contentTipsHtml = a.content.suggestions.map(s => `<li style="margin-bottom:4px;">${escapeHtml(s)}</li>`).join('');
+
+      const teacherBox = sub.teacherFeedback
+        ? `<div style="margin-top:12px; padding:10px 12px; background:var(--primary-soft); border-radius:10px; border:1px solid #bfdbfe; font-size:13px;">
+             <strong>Багш / Админы санал:</strong> ${escapeHtml(sub.teacherFeedback)}
+           </div>`
+        : '';
+
+      document.getElementById('fourAnalysisContainer').innerHTML = `
+        <div style="margin-bottom:10px; font-weight:700;">${escapeHtml(sub.title)} <span class="muted">(${escapeHtml(sub.taskTitle)})</span></div>
+        <div class="grid-2" style="grid-template-columns:1fr; gap:12px;">
+          <div class="analysis-card good">
+            <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">1. Үгийн сангийн судалгаа</div>
+            <div style="font-size:13px; margin-bottom:6px;">
+              Нийт үг: <strong>${a.vocabulary.totalWords}</strong> • Ялгаатай үг: <strong>${a.vocabulary.uniqueWordsCount}</strong> • Баялгийн хувь: <strong>${a.vocabulary.richnessRatio}%</strong>
+            </div>
+            <div class="muted">${escapeHtml(a.vocabulary.note)}</div>
+            ${a.vocabulary.richExamples.length ? `<div style="margin-top:6px; font-size:12px;">Оновчтой үгсийн жишээ: <strong>${a.vocabulary.richExamples.map(escapeHtml).join(', ')}</strong></div>` : ''}
+          </div>
+
+          <div class="analysis-card warn">
+            <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">2. Давхардсан үгийн судалгаа</div>
+            <div class="muted" style="margin-bottom:6px;">${escapeHtml(a.repetition.note)}</div>
+            <div>${repHtml}</div>
+          </div>
+
+          <div class="analysis-card ${a.spelling.issues.length ? 'err' : 'good'}">
+            <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">3. Зөв бичих дүрмийн чадвар</div>
+            <div class="muted" style="margin-bottom:6px;">${escapeHtml(a.spelling.note)}</div>
+            ${spellHtml}
+          </div>
+
+          <div class="analysis-card">
+            <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">4. Агуулгын тухай зөвлөмж</div>
+            <div style="font-size:13px; margin-bottom:6px;">
+              Догол мөр: <strong>${a.content.paragraphCount}</strong> • Хэв маяг: <strong>${escapeHtml(a.content.style)}</strong> • Түвшин: <strong>${escapeHtml(lvl.name)}</strong>
+            </div>
+            <ul style="margin:0; padding-left:18px; font-size:13px;">${contentTipsHtml}</ul>
+          </div>
+        </div>
+        ${teacherBox}
+      `;
+    }
+
+    function renderMySubmissions() {
+      const user = getCurrentUser();
+      const mine = appState.submissions.filter(s => s.email === user.email);
+      document.getElementById('mySubmissionsCount').textContent = `${mine.length} эх`;
+
+      if (!mine.length) {
+        document.getElementById('mySubmissionsList').innerHTML = `<p class="muted">Та энэ Google аккаунтаар одоогоор эх илгээгээгүй байна.</p>`;
+        return;
+      }
+
+      document.getElementById('mySubmissionsList').innerHTML = mine.map(sub => {
+        const sc = getEffectiveScore(sub);
+        const lvl = getLevelByScore(sc);
+        return `
+          <div style="border:1px solid var(--border); border-radius:10px; padding:11px; margin-bottom:10px; background:var(--bg);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong>${escapeHtml(sub.title)}</strong>
+              <span class="tag tag-green">${sc} оноо • Т-${lvl.level}</span>
+            </div>
+            <div class="muted" style="font-size:12px; margin:4px 0;">${escapeHtml(sub.taskTitle)} • ${new Date(sub.createdAt).toLocaleString('mn-MN')}</div>
+            <button class="btn btn-sm btn-outline" onclick="loadSubmissionIntoEditor('${sub.id}')">Шинжилгээг харах / Засах</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function loadSubmissionIntoEditor(subId) {
+      const sub = appState.submissions.find(s => s.id === subId);
+      if (!sub) return;
+      document.getElementById('essayTitleInput').value = sub.title;
+      document.getElementById('essayTextarea').value = sub.text;
+      if (appState.tasks.some(t => t.id === sub.taskId)) {
+        appState.selectedTaskId = sub.taskId;
+        document.getElementById('taskSelect').value = sub.taskId;
+      }
+      updateLiveStats();
+      renderFourAnalysis(sub);
+    }
+
+    function getRankedParticipants() {
+      const byEmail = {};
+      appState.submissions.forEach(sub => {
+        const sc = getEffectiveScore(sub);
+        if (!byEmail[sub.email] || sc > byEmail[sub.email].bestScore) {
+          byEmail[sub.email] = {
+            email: sub.email,
+            name: sub.name,
+            group: sub.group,
+            bestScore: sc,
+            submissionsCount: appState.submissions.filter(x => x.email === sub.email).length,
+            latestSub: sub
+          };
+        }
+      });
+
+      return Object.values(byEmail)
+        .sort((a, b) => b.bestScore - a.bestScore || b.submissionsCount - a.submissionsCount)
+        .map((item, idx) => ({
+          ...item,
+          rank: idx + 1,
+          levelObj: getLevelByScore(item.bestScore)
+        }));
+    }
+
+    function renderLeaderboardView() {
+      document.getElementById('levelsInfoGrid').innerHTML = LEVELS.map(l => `
+        <div style="border:1px solid var(--border); border-radius:11px; padding:12px; background:var(--bg);">
+          <div class="tag" style="margin-bottom:6px;">${l.minScore}+ оноо</div>
+          <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">${escapeHtml(l.name)}</div>
+          <div class="muted" style="font-size:12px;">${escapeHtml(l.desc)}</div>
+        </div>
+      `).join('');
+
+      const ranked = getRankedParticipants();
+      const medals = ['🥇 1-р байр', '🥈 2-р байр', '🥉 3-р байр'];
+
+      document.getElementById('podiumGrid').innerHTML = ranked.slice(0, 3).map((p, idx) => `
+        <div class="podium-item ${idx === 0 ? 'rank-1' : ''}" onclick="showLeaderDetail('${escapeAttr(p.email)}')" style="cursor:pointer;">
+          <div style="font-weight:800; color:var(--accent); margin-bottom:4px;">${medals[idx]}</div>
+          <div style="font-weight:700; font-size:16px;">${escapeHtml(p.name)}</div>
+          <div class="muted">${escapeHtml(p.group)} • ${escapeHtml(p.levelObj.name)}</div>
+          <div class="kpi-val" style="margin-top:8px;">${p.bestScore} <span style="font-size:13px; font-weight:600;">оноо</span></div>
+        </div>
+      `).join('');
+
+      document.getElementById('leaderboardTableBody').innerHTML = ranked.map(p => `
+        <tr class="clickable-row" onclick="showLeaderDetail('${escapeAttr(p.email)}')">
+          <td><strong>#${p.rank}</strong></td>
+          <td><strong>${escapeHtml(p.name)}</strong><div class="muted" style="font-size:11px;">${escapeHtml(p.email)}</div></td>
+          <td>${escapeHtml(p.group)}</td>
+          <td><span class="tag">${escapeHtml(p.levelObj.name)}</span></td>
+          <td><strong>${p.bestScore}</strong></td>
+          <td>${p.submissionsCount}</td>
+        </tr>
+      `).join('');
+    }
+
+    function showLeaderDetail(email) {
+      selectedLeaderEmail = email;
+      const ranked = getRankedParticipants();
+      const person = ranked.find(r => r.email === email);
+      if (!person || !person.latestSub) return;
+
+      const card = document.getElementById('selectedLeaderDetailCard');
+      card.classList.remove('hidden');
+      document.getElementById('selectedLeaderTitle').textContent =
+        `${person.name} — #${person.rank} байр (${person.levelObj.name}, ${person.bestScore} оноо)`;
+
+      const sub = person.latestSub;
+      const a = sub.analysis;
+      document.getElementById('selectedLeaderContent').innerHTML = `
+        <div style="padding:12px; background:var(--bg); border-radius:10px; margin-bottom:14px;">
+          <div style="font-weight:700; margin-bottom:4px;">Гарчиг: ${escapeHtml(sub.title)}</div>
+          <div style="white-space:pre-line; font-size:14px;">${escapeHtml(sub.text)}</div>
+        </div>
+        <div class="grid-2">
+          <div class="analysis-card good">
+            <strong>1. Үгийн сан:</strong> ${a.vocabulary.totalWords} үг, ${a.vocabulary.uniqueWordsCount} ялгаатай (${a.vocabulary.richnessRatio}%). ${escapeHtml(a.vocabulary.note)}
+          </div>
+          <div class="analysis-card warn">
+            <strong>2. Давхардсан үг:</strong> ${escapeHtml(a.repetition.note)} ${a.repetition.repeatedWords.map(r => `${r.word}(${r.count})`).join(', ')}
+          </div>
+          <div class="analysis-card ${a.spelling.issues.length ? 'err' : 'good'}">
+            <strong>3. Зөв бичих дүрэм:</strong> ${escapeHtml(a.spelling.note)} ${a.spelling.issues.map(i => `${i.wrong}→${i.right}`).join(', ')}
+          </div>
+          <div class="analysis-card">
+            <strong>4. Агуулгын зөвлөмж:</strong> ${a.content.suggestions.map(escapeHtml).join(' ')}
+          </div>
+        </div>
+      `;
+    }
+
+    function closeLeaderDetail() {
+      selectedLeaderEmail = null;
+      document.getElementById('selectedLeaderDetailCard').classList.add('hidden');
+    }
+
+    function renderAdminView() {
+      const totalUsers = Object.keys(appState.users).length;
+      const totalSubs = appState.submissions.length;
+      const avgScore = totalSubs
+        ? Math.round(appState.submissions.reduce((sum, s) => sum + getEffectiveScore(s), 0) / totalSubs)
+        : 0;
+      const avgLevel = getLevelByScore(avgScore);
+
+      document.getElementById('adminKpiGrid').innerHTML = `
+        <div class="card" style="margin-bottom:0;">
+          <div class="muted">Бүртгэлтэй Google хэрэглэгч</div>
+          <div class="kpi-val">${totalUsers}</div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="muted">Илгээсэн нийт эх</div>
+          <div class="kpi-val">${totalSubs}</div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="muted">Дундаж оноо</div>
+          <div class="kpi-val">${avgScore}</div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="muted">Нийт дундаж түвшин</div>
+          <div class="kpi-val" style="font-size:18px; margin-top:4px;">${escapeHtml(avgLevel.name)}</div>
+        </div>
+      `;
+
+      const selectEl = document.getElementById('adminSubmissionSelect');
+      const prevVal = selectEl.value;
+      selectEl.innerHTML = appState.submissions.map(s =>
+        `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(s.group)}) — ${escapeHtml(s.title)} [${getEffectiveScore(s)} оноо]</option>`
+      ).join('');
+      if (prevVal && appState.submissions.some(s => s.id === prevVal)) {
+        selectEl.value = prevVal;
+      }
+
+      renderAdminSelectedSubmission();
+      renderAdminCharts();
+    }
+
+    function renderAdminSelectedSubmission() {
+      const subId = document.getElementById('adminSubmissionSelect').value;
+      const sub = appState.submissions.find(s => s.id === subId) || appState.submissions[0];
+      if (!sub) {
+        document.getElementById('adminSubmissionPreview').innerHTML = '<p class="muted">Хянах эх алга байна.</p>';
+        return;
+      }
+
+      document.getElementById('adminCustomScore').value = getEffectiveScore(sub);
+      document.getElementById('adminTeacherFeedback').value = sub.teacherFeedback || '';
+
+      const a = sub.analysis;
+      document.getElementById('adminSubmissionPreview').innerHTML = `
+        <div style="padding:12px; background:var(--bg); border-radius:10px; border:1px solid var(--border);">
+          <div style="font-weight:700; color:var(--primary);">${escapeHtml(sub.title)}</div>
+          <div class="muted" style="font-size:12px; margin-bottom:8px;">${escapeHtml(sub.name)} (${escapeHtml(sub.email)}) • ${escapeHtml(sub.taskTitle)}</div>
+          <div style="white-space:pre-line; font-size:13px; margin-bottom:10px;">${escapeHtml(sub.text)}</div>
+          <div style="font-size:12px; border-top:1px solid var(--border); padding-top:8px;">
+            <div><strong>Үгийн сан:</strong> ${a.vocabulary.totalWords} үг (${a.vocabulary.richnessRatio}% ялгаатай)</div>
+            <div><strong>Давталт:</strong> ${a.repetition.repeatedWords.map(r => `${r.word}(${r.count})`).join(', ') || 'Байхгүй'}</div>
+            <div><strong>Зөв бичих дүрэм:</strong> ${a.spelling.issues.map(i => `${i.wrong}→${i.right}`).join(', ') || 'Алдаагүй'}</div>
+            <div><strong>Агуулга:</strong> ${a.content.suggestions.join(' ')}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveAdminReview() {
+      const subId = document.getElementById('adminSubmissionSelect').value;
+      const sub = appState.submissions.find(s => s.id === subId);
+      if (!sub) return;
+
+      const newScore = parseInt(document.getElementById('adminCustomScore').value, 10);
+      if (!Number.isNaN(newScore) && newScore >= 0 && newScore <= 100) {
+        sub.customScore = newScore;
+      }
+      sub.teacherFeedback = document.getElementById('adminTeacherFeedback').value.trim();
+
+      saveState(appState);
+      renderAll();
+      alert('Багш / Админы үнэлгээ болон санал хадгалагдлаа.');
+    }
+
+    function createNewTask() {
+      const title = document.getElementById('newTaskTitle').value.trim();
+      const style = document.getElementById('newTaskStyle').value;
+      const wordRange = document.getElementById('newTaskWordRange').value.trim() || '150-240';
+      const tone = document.getElementById('newTaskTone').value.trim() || 'Тодорхой, хүндэтгэлтэй';
+      const evidence = document.getElementById('newTaskEvidence').value.trim() || 'Бодит жишээ эсвэл баримт';
+      const prompt = document.getElementById('newTaskPrompt').value.trim();
+
+      if (!title || !prompt) {
+        alert('Сэдвийн гарчиг болон зааврыг бөглөнө үү.');
+        return;
+      }
+
+      const newTask = {
+        id: 'task-' + Date.now(),
+        title,
+        style,
+        wordRange,
+        tone,
+        evidence,
+        prompt
+      };
+
+      appState.tasks.unshift(newTask);
+      appState.selectedTaskId = newTask.id;
+      saveState(appState);
+
+      document.getElementById('newTaskTitle').value = '';
+      document.getElementById('newTaskPrompt').value = '';
+      renderAll();
+      alert('Шинэ нээлттэй даалгавар нийтлэгдлээ.');
+    }
+
+    function renderAdminCharts() {
+      if (typeof Chart === 'undefined') return;
+
+      const ranked = getRankedParticipants();
+      const labels = ranked.map(r => r.name);
+      const scores = ranked.map(r => r.bestScore);
+
+      const scoresCtx = document.getElementById('scoresChart');
+      if (scoresChartInstance) scoresChartInstance.destroy();
+      scoresChartInstance = new Chart(scoresCtx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Шилдэг оноо',
+            data: scores,
+            backgroundColor: '#1e3a8a',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: { y: { beginAtZero: true, max: 100 } }
+        }
+      });
+
+      let repCount = 0;
+      let spellCount = 0;
+      let structureCount = 0;
+      appState.submissions.forEach(s => {
+        if (s.analysis.repetition.repeatedWords.length > 0) repCount++;
+        if (s.analysis.spelling.issues.length > 0) spellCount++;
+        if (!s.analysis.content.inRange || s.analysis.content.paragraphCount < 3) structureCount++;
+      });
+
+      const issuesCtx = document.getElementById('issuesChart');
+      if (issuesChartInstance) issuesChartInstance.destroy();
+      issuesChartInstance = new Chart(issuesCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Үгийн давталт', 'Зөв бичих дүрэм', 'Бүтэц / Үгийн хязгаар'],
+          datasets: [{
+            data: [repCount, spellCount, structureCount],
+            backgroundColor: ['#d97706', '#dc2626', '#059669']
+          }]
+        },
+        options: { responsive: true }
+      });
+    }
+
+    function renderAll() {
+      renderTopBar();
+      document.getElementById('view-student').classList.toggle('hidden', appState.currentMode !== 'student');
+      document.getElementById('view-leaderboard').classList.toggle('hidden', appState.currentMode !== 'leaderboard');
+      document.getElementById('view-admin').classList.toggle('hidden', appState.currentMode !== 'admin');
+
+      renderStudentView();
+      renderLeaderboardView();
+      renderAdminView();
+
+      const user = getCurrentUser();
+      const latestMine = appState.submissions.find(s => s.email === user.email) || appState.submissions[0];
+      if (latestMine) renderFourAnalysis(latestMine);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
