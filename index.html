@@ -45,7 +45,7 @@
     }
 
     .topbar-inner {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
       padding: 12px 20px;
       display: flex;
@@ -153,6 +153,10 @@
       font-size: 12px;
     }
 
+    .avatar-circle.admin-av {
+      background: var(--primary);
+    }
+
     .btn {
       border: 1px solid transparent;
       border-radius: 10px;
@@ -193,14 +197,14 @@
     .btn-sm { padding: 6px 11px; font-size: 13px; }
 
     main.container {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 22px auto 50px;
       padding: 0 20px;
     }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: 1.35fr 0.95fr;
+      grid-template-columns: 1.25fr 1fr;
       gap: 20px;
       align-items: start;
     }
@@ -213,11 +217,11 @@
 
     .grid-4 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 16px;
     }
 
-    @media (max-width: 960px) {
+    @media (max-width: 980px) {
       .grid-2 { grid-template-columns: 1fr; }
     }
 
@@ -238,6 +242,7 @@
       margin-bottom: 14px;
       border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
+      flex-wrap: wrap;
     }
 
     .card-title {
@@ -285,6 +290,7 @@
 
     input[type="text"],
     input[type="email"],
+    input[type="password"],
     input[type="number"],
     select,
     textarea {
@@ -304,7 +310,7 @@
     }
 
     textarea.essay-box {
-      min-height: 240px;
+      min-height: 230px;
       line-height: 1.7;
       font-size: 15px;
     }
@@ -323,7 +329,7 @@
 
     .steps-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 10px;
     }
 
@@ -364,8 +370,9 @@
       border: 1px solid var(--border);
       border-left: 4px solid var(--primary);
       border-radius: 12px;
-      padding: 15px;
+      padding: 14px;
       background: #fff;
+      margin-bottom: 10px;
     }
 
     .analysis-card.warn { border-left-color: var(--accent); }
@@ -433,7 +440,7 @@
     .modal-card {
       background: #fff;
       border-radius: 16px;
-      max-width: 520px;
+      max-width: 540px;
       width: 100%;
       padding: 22px;
       box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
@@ -466,6 +473,19 @@
       color: var(--primary);
     }
 
+    .inbox-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: var(--bg);
+    }
+
+    .inbox-item.new-sub {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+
     .muted { color: var(--muted); font-size: 13px; }
     .hidden { display: none !important; }
   </style>
@@ -484,7 +504,7 @@
       <nav class="nav-tabs" aria-label="Үндсэн цэс">
         <button class="nav-btn active" data-mode="student" onclick="switchMode('student')">Оролцогч (Сурагч)</button>
         <button class="nav-btn" data-mode="leaderboard" onclick="switchMode('leaderboard')">Байр эзлүүлэлт ба 5 Түвшин</button>
-        <button class="nav-btn" data-mode="admin" onclick="switchMode('admin')">Багш / Админ</button>
+        <button class="nav-btn" data-mode="admin" onclick="switchMode('admin')">Багш / Админ <span class="tag tag-amber" id="adminInboxBadge">0</span></button>
       </nav>
 
       <div class="account-box" id="topAccountArea"></div>
@@ -503,7 +523,6 @@
       </div>
 
       <div class="grid-2">
-        <!-- Зүүн багана: Даалгавар, 6 алхам, Эх бичих талбар -->
         <div>
           <div class="card">
             <div class="card-header">
@@ -545,13 +564,12 @@
             <div class="stats-bar" id="liveStatsBar"></div>
 
             <div style="margin-top:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-              <span class="muted">Илгээмэгц 4 төрлийн шинжилгээ гарч, таны Google аккаунтын түүх болон байр эзлүүлэлтэд бүртгэгдэнэ.</span>
+              <span class="muted">Илгээмэгц 4 төрлийн шинжилгээ гарч, таны Google аккаунтын түүх болон Админ хяналтад автоматаар илгээгдэнэ.</span>
               <button class="btn btn-primary" onclick="submitEssayForAnalysis()">Шинжилгээ авч илгээх</button>
             </div>
           </div>
         </div>
 
-        <!-- Баруун багана: 4 Төрлийн Шинжилгээ ба Миний илгээсэн эхүүд -->
         <div>
           <div class="card">
             <div class="card-header">
@@ -618,87 +636,189 @@
 
     <!-- 3. БАГШ / АДМИН НЭГДСЭН ХЯНАЛТ -->
     <section id="view-admin" class="hidden">
-      <div class="grid-4" style="margin-bottom:18px;" id="adminKpiGrid"></div>
-
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">Оролцогчдын онооны харьцуулалт</h2>
-          </div>
-          <canvas id="scoresChart" height="190"></canvas>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">Түгээмэл дүрэм ба найруулгын зөвлөмж</h2>
-          </div>
-          <canvas id="issuesChart" height="190"></canvas>
-        </div>
-      </div>
-
-      <div class="card">
+      <!-- Админ нэвтрэлтийн самбар (нэвтрээгүй бол эсвэл солих үед харагдана) -->
+      <div class="card" id="adminLoginCard">
         <div class="card-header">
-          <h2 class="card-title">Шинэ нээлттэй даалгавар үүсгэх</h2>
-          <span class="tag tag-green">Бүх оролцогчид шууд харагдана</span>
+          <h2 class="card-title">Админ эрхээр нэвтрэх</h2>
+          <span class="tag tag-amber">Хамгаалалттай нэвтрэлт</span>
         </div>
+        <p class="muted" style="margin-top:0;">
+          Бүртгүүлсэн сурагчдын мэдээлэл, ирсэн даалгаврууд болон 4 төрлийн шинжилгээг бүрэн хянах, эсвэл өөр хүнд админ эрх олгохын тулд Админ аккаунтаар нэвтэрнэ үү.
+        </p>
         <div class="grid-3">
           <div>
-            <label for="newTaskTitle">Сэдвийн гарчиг</label>
-            <input type="text" id="newTaskTitle" placeholder="Жишээ нь: Ном уншихын үнэ цэн" />
+            <label for="adminLoginEmail">Админ Google имэйл</label>
+            <input type="email" id="adminLoginEmail" placeholder="жишээ: admin.tsooj@gmail.com" />
           </div>
           <div>
-            <label for="newTaskStyle">Эхийн хэв маяг</label>
-            <select id="newTaskStyle">
-              <option value="Эргэцүүлэмж">Эргэцүүлэмж</option>
-              <option value="Тайлбарламж">Тайлбарламж</option>
-              <option value="Ятган итгүүлэх">Ятган итгүүлэх</option>
-              <option value="Хүүрнэмж">Хүүрнэмж</option>
-              <option value="Тоочимж">Тоочимж</option>
-            </select>
+            <label for="adminLoginPass">Админ нууц түлхүүр</label>
+            <input type="password" id="adminLoginPass" placeholder="Админ нууц үг (жишээ: admin123)" />
           </div>
-          <div>
-            <label for="newTaskWordRange">Үгийн тооны хязгаар</label>
-            <input type="text" id="newTaskWordRange" value="180-240" />
+          <div style="display:flex; align-items:flex-end; gap:8px;">
+            <button class="btn btn-primary" onclick="loginAsAdmin()">Админ эрхээр нэвтрэх</button>
           </div>
         </div>
-        <div class="grid-2" style="margin-top:12px;">
-          <div>
-            <label for="newTaskTone">Өнгө аяс</label>
-            <input type="text" id="newTaskTone" value="Хүндэтгэлтэй, эргэцүүлсэн, бүтээлч" />
-          </div>
-          <div>
-            <label for="newTaskEvidence">Баримт / эшлэлийн чиглэл</label>
-            <input type="text" id="newTaskEvidence" value="Уншсан ном, судалгаа эсвэл амьдралын бодит баримт" />
-          </div>
-        </div>
-        <div style="margin-top:12px;">
-          <label for="newTaskPrompt">Даалгаврын заавар</label>
-          <textarea id="newTaskPrompt" rows="2" placeholder="Сурагчдад өгөх тодорхой заавар..."></textarea>
-        </div>
-        <div style="margin-top:12px;">
-          <button class="btn btn-primary" onclick="createNewTask()">Даалгавар нийтлэх</button>
+        <div class="muted" style="margin-top:10px;">
+          Үндсэн Админ имэйл: <strong>admin.tsooj@gmail.com</strong> • Анхны нууц түлхүүр: <strong>admin123</strong> (та доорх эрх удирдах хэсгээс өөр хүн нэмж эсвэл нууц үгээ шинэчилж болно).
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Бүх оролцогчийн эх, 4 шинжилгээ ба багшийн үнэлгээ</h2>
-          <span class="tag">Төвлөрсөн хяналт</span>
-        </div>
-        <div class="grid-2">
-          <div>
-            <label for="adminSubmissionSelect">Хянах эх / оролцогчийг сонгох</label>
-            <select id="adminSubmissionSelect" onchange="renderAdminSelectedSubmission()"></select>
-            <div id="adminSubmissionPreview" style="margin-top:14px;"></div>
+      <!-- Админ эрхтэй үед харагдах бүрэн хяналтын самбар -->
+      <div id="adminDashboardPanel" class="hidden">
+        <div class="card" style="background:var(--primary-soft); border-color:#93c5fd;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+              <span class="tag tag-green">Админ эрх идэвхтэй</span>
+              <strong style="font-size:16px; margin-left:8px; color:var(--primary);" id="activeAdminLabel"></strong>
+              <div class="muted" style="margin-top:3px;">Сурагчдын бүртгэл, ирсэн эхүүд ба шинжилгээ шууд харагдаж байна.</div>
+            </div>
+            <button class="btn btn-sm btn-outline" onclick="logoutAdmin()">Админ эрхээс гарах</button>
           </div>
-          <div>
-            <label for="adminCustomScore">Оноо тохируулах (0–100)</label>
-            <input type="number" id="adminCustomScore" min="0" max="100" style="margin-bottom:12px;" />
+        </div>
 
-            <label for="adminTeacherFeedback">Багш / Админы нэмэлт санал, зөвлөмж</label>
-            <textarea id="adminTeacherFeedback" rows="5" placeholder="Сурагчийн эхэд өгөх хувийн зөвлөмж, сайжруулах саналаа бичнэ үү..."></textarea>
+        <div class="grid-4" style="margin-bottom:18px;" id="adminKpiGrid"></div>
 
-            <div style="margin-top:12px;">
-              <button class="btn btn-success" onclick="saveAdminReview()">Оноо ба санал хадгалах</button>
+        <!-- Илгээсэн даалгавруудын шууд урсгал (Анализтайгаа) -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Илгээгдсэн даалгаврууд ба 4 төрлийн шинжилгээ (Шууд ирсэн жагсаалт)</h2>
+            <span class="tag tag-green" id="inboxCountBadge">0 даалгавар</span>
+          </div>
+          <div id="adminSubmissionsInbox"></div>
+        </div>
+
+        <!-- Бүртгүүлсэн сурагчдын мэдээлэл ба шинжилгээ -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Бүртгүүлсэн оролцогч / сурагчдын бүртгэл ба шинжилгээ</h2>
+            <span class="tag">Бүх бүртгэл нээлттэй харагдана</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Оролцогч</th>
+                  <th>Google Имэйл</th>
+                  <th>Анги / Бүлэг</th>
+                  <th>Илгээсэн эх</th>
+                  <th>Шилдэг оноо / Түвшин</th>
+                  <th>Үйлдэл</th>
+                </tr>
+              </thead>
+              <tbody id="adminStudentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Админ эрх өгөх / удирдах хэсэг -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Админ эрх бусад хүнд олгох ба удирдах</h2>
+            <span class="tag tag-amber">Эрх шилжүүлэх / Нэмэх</span>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label for="grantAdminName">Эрх авах хүний нэр</label>
+              <input type="text" id="grantAdminName" placeholder="Жишээ: С. Оюунчимэг" />
+            </div>
+            <div>
+              <label for="grantAdminEmail">Хүний Google имэйл хаяг</label>
+              <input type="email" id="grantAdminEmail" placeholder="жишээ: oyunchimeg@gmail.com" />
+            </div>
+            <div>
+              <label for="grantAdminPass">Шинэ админ нууц түлхүүр</label>
+              <input type="text" id="grantAdminPass" value="admin123" />
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button class="btn btn-accent" onclick="grantAdminRole()">Админ эрх олгох</button>
+          </div>
+          <div style="margin-top:14px;" id="adminRoleList"></div>
+        </div>
+
+        <!-- Диаграмууд -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Оролцогчдын онооны харьцуулалт</h2>
+            </div>
+            <canvas id="scoresChart" height="190"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Түгээмэл дүрэм ба найруулгын зөвлөмж</h2>
+            </div>
+            <canvas id="issuesChart" height="190"></canvas>
+          </div>
+        </div>
+
+        <!-- Шинэ даалгавар үүсгэх -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Шинэ нээлттэй даалгавар үүсгэх</h2>
+            <span class="tag tag-green">Бүх оролцогчид шууд харагдана</span>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label for="newTaskTitle">Сэдвийн гарчиг</label>
+              <input type="text" id="newTaskTitle" placeholder="Жишээ нь: Ном уншихын үнэ цэн" />
+            </div>
+            <div>
+              <label for="newTaskStyle">Эхийн хэв маяг</label>
+              <select id="newTaskStyle">
+                <option value="Эргэцүүлэмж">Эргэцүүлэмж</option>
+                <option value="Тайлбарламж">Тайлбарламж</option>
+                <option value="Ятган итгүүлэх">Ятган итгүүлэх</option>
+                <option value="Хүүрнэмж">Хүүрнэмж</option>
+                <option value="Тоочимж">Тоочимж</option>
+              </select>
+            </div>
+            <div>
+              <label for="newTaskWordRange">Үгийн тооны хязгаар</label>
+              <input type="text" id="newTaskWordRange" value="180-240" />
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:12px;">
+            <div>
+              <label for="newTaskTone">Өнгө аяс</label>
+              <input type="text" id="newTaskTone" value="Хүндэтгэлтэй, эргэцүүлсэн, бүтээлч" />
+            </div>
+            <div>
+              <label for="newTaskEvidence">Баримт / эшлэлийн чиглэл</label>
+              <input type="text" id="newTaskEvidence" value="Уншсан ном, судалгаа эсвэл амьдралын бодит баримт" />
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <label for="newTaskPrompt">Даалгаврын заавар</label>
+            <textarea id="newTaskPrompt" rows="2" placeholder="Сурагчдад өгөх тодорхой заавар..."></textarea>
+          </div>
+          <div style="margin-top:12px;">
+            <button class="btn btn-primary" onclick="createNewTask()">Даалгавар нийтлэх</button>
+          </div>
+        </div>
+
+        <!-- Сонгосон эхийг шалгаж оноо, санал хадгалах -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Эх сонгон шалгаж оноо болон багшийн санал хадгалах</h2>
+            <span class="tag">Төвлөрсөн хяналт</span>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="adminSubmissionSelect">Хянах эх / оролцогчийг сонгох</label>
+              <select id="adminSubmissionSelect" onchange="renderAdminSelectedSubmission()"></select>
+              <div id="adminSubmissionPreview" style="margin-top:14px;"></div>
+            </div>
+            <div>
+              <label for="adminCustomScore">Оноо тохируулах (0–100)</label>
+              <input type="number" id="adminCustomScore" min="0" max="100" style="margin-bottom:12px;" />
+
+              <label for="adminTeacherFeedback">Багш / Админы нэмэлт санал, зөвлөмж</label>
+              <textarea id="adminTeacherFeedback" rows="5" placeholder="Сурагчийн эхэд өгөх хувийн зөвлөмж, сайжруулах саналаа бичнэ үү..."></textarea>
+
+              <div style="margin-top:12px;">
+                <button class="btn btn-success" onclick="saveAdminReview()">Оноо ба санал хадгалах</button>
+              </div>
             </div>
           </div>
         </div>
@@ -714,7 +834,7 @@
         <button class="btn btn-sm btn-outline" onclick="closeAuthModal()">✕</button>
       </div>
       <p class="muted" style="margin-top:0;">
-        100% төлбөргүй, урилгын кодгүй нээлттэй систем. Google аккаунтаар нэвтэрснээр таны бүртгэл, эхүүд болон 4 төрлийн шинжилгээ хадгалагдаж, дахин ороход шууд сэргэнэ.
+        100% төлбөргүй, урилгын кодгүй нээлттэй систем. Google аккаунтаар нэвтэрснээр таны бүртгэл, эхүүд болон 4 төрлийн шинжилгээ хадгалагдаж, Админ хэсэгт шууд харагдана.
       </p>
 
       <div style="margin-bottom:14px;">
@@ -746,7 +866,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'eh_zohioh_urlan_open_v1';
+    const STORAGE_KEY = 'eh_zohioh_urlan_open_v2';
 
     const LEVELS = [
       { level: 1, name: '1-р түвшин • Эхлэгч', minScore: 0, desc: 'Санаагаа илэрхийлж эхэлж буй; бүтэц болон зөв бичих дүрэмд дэмжлэг шаардлагатай.' },
@@ -773,48 +893,60 @@
     ];
 
     const SPELLING_RULES = [
-      { wrong: 'хүүхэдүүд', right: 'хүүхдүүд', rule: 'Гээгдэх эгшгийн дүрэм (э → үү/ий/уу өөрчлөлт болон олон тооны нөхцөл)' },
+      { wrong: 'хүүхэдүүд', right: 'хүүхдүүд', rule: 'Гээгдэх эгшгийн дүрэм (эгшиг гээгдэж гийгүүлэгч нийлнэ)' },
       { wrong: 'эцэгүүд', right: 'эцгүүд', rule: 'Гээгдэх эгшгийн дүрэм (эгшиг гээгдэж гийгүүлэгч нийлнэ)' },
-      { wrong: 'сургуульийн', right: 'сургуулийн', rule: 'Зөөлний тэмдгийн дүрэм (зөөлний тэмдгийн өмнө эгшиг ороход "ь" хэвээр үлдэнэ)' },
+      { wrong: 'сургуульийн', right: 'сургуулийн', rule: 'Зөөлний тэмдгийн дүрэм' },
       { wrong: 'оюутаны', right: 'оюутны', rule: 'Гээгдэх эгшгийн дүрэм ("оюутан + ы" → "оюутны")' },
-      { wrong: 'ажилчид', right: 'ажилчид', rule: 'Зөв бичигдсэн жишиг үг' },
       { wrong: 'хэзээч', right: 'хэзээ ч', rule: 'Сул үг "ч"-г тусад нь бичих дүрэм' },
       { wrong: 'яагаадвэ', right: 'яагаад вэ', rule: 'Асуух сул үг "вэ"-г зайнаас тусад нь бичих дүрэм' },
       { wrong: 'ирлээдээ', right: 'ирлээ дээ', rule: 'Сул үг "дээ"-г тусад нь бичих дүрэм' },
       { wrong: 'болноо', right: 'болно оо', rule: 'Сул үг "оо"-г тусад нь бичих дүрэм' },
       { wrong: 'мэдэхгүйэ', right: 'мэдэхгүй ээ', rule: 'Үгүйсгэх ба сул үгийн ялгаа' },
       { wrong: 'хэрэгтэйюу', right: 'хэрэгтэй юу', rule: 'Асуух сул үг "юу"-г тусад нь бичих дүрэм' },
-      { wrong: 'байгааюу', right: 'байгаа юу', rule: 'Асуух сул үг "юу"-г тусад нь бичих дүрэм' },
-      { wrong: 'зөвлөгөөгөө', right: 'зөвлөгөөгөө', rule: 'Эгшиг зохицох ёс ба тусахын/эзэхийг заах хэлбэр' }
+      { wrong: 'байгааюу', right: 'байгаа юу', rule: 'Асуух сул үг "юу"-г тусад нь бичих дүрэм' }
     ];
 
     const DEFAULT_STATE = {
       currentMode: 'student',
       currentUserEmail: 'tsetseg.b@gmail.com',
+      isAdminAuthenticated: false,
+      activeAdminEmail: null,
+      admins: [
+        {
+          email: 'admin.tsooj@gmail.com',
+          name: 'Б. Цоож (Үндсэн Админ)',
+          passcode: 'admin123',
+          roleLabel: 'Үндсэн Админ'
+        }
+      ],
       users: {
         'tsetseg.b@gmail.com': {
           email: 'tsetseg.b@gmail.com',
           name: 'Б. Цэцэг',
           group: '10а анги',
-          avatar: 'Ц'
+          avatar: 'Ц',
+          registeredAt: new Date(Date.now() - 86400000).toISOString()
         },
         'munkh.d@gmail.com': {
           email: 'munkh.d@gmail.com',
           name: 'Д. Мөнх-Эрдэнэ',
           group: '10б анги',
-          avatar: 'М'
+          avatar: 'М',
+          registeredAt: new Date(Date.now() - 72000000).toISOString()
         },
         'ariun.g@gmail.com': {
           email: 'ariun.g@gmail.com',
           name: 'Г. Ариунзаяа',
           group: '9а анги',
-          avatar: 'А'
+          avatar: 'А',
+          registeredAt: new Date(Date.now() - 54000000).toISOString()
         },
         'temuulen.o@gmail.com': {
           email: 'temuulen.o@gmail.com',
           name: 'О. Тэмүүлэн',
           group: 'Чөлөөт оролцогч',
-          avatar: 'Т'
+          avatar: 'Т',
+          registeredAt: new Date(Date.now() - 36000000).toISOString()
         }
       },
       tasks: [
@@ -923,6 +1055,7 @@
           return {
             ...DEFAULT_STATE,
             ...parsed,
+            admins: Array.isArray(parsed.admins) && parsed.admins.length ? parsed.admins : DEFAULT_STATE.admins,
             users: { ...DEFAULT_STATE.users, ...(parsed.users || {}) },
             stepNotes: { ...DEFAULT_STATE.stepNotes, ...(parsed.stepNotes || {}) }
           };
@@ -981,7 +1114,6 @@
         : [];
       const paragraphCount = paragraphs.length;
 
-      // 1. Үгийн сангийн судалгаа
       const richnessRatio = totalWords > 0 ? Math.round((uniqueWordsCount / totalWords) * 100) : 0;
       const avgWordLen = totalWords > 0
         ? (words.reduce((acc, w) => acc + w.length, 0) / totalWords).toFixed(1)
@@ -989,7 +1121,6 @@
       const richTerms = words.filter(w => w.length >= 7);
       const figurativeDetected = /зүйрл|адил|мэт|шиг|толь|туяа|гэрэл|сэтгэл|ухаарал/i.test(cleanText);
 
-      // 2. Давхардсан үгийн судалгаа
       const stopWords = new Set(['ба', 'болон', 'нь', 'гэж', 'гэсэн', 'даа', 'дээ', 'доо', 'руу', 'рүү', 'ийн', 'ын', 'ийг', 'ыг', 'ээр', 'аар', 'оор', 'өөр', 'тай', 'тэй', 'той', 'д', 'т', 'вэ', 'уу', 'үү', 'юу', 'ч']);
       const freqMap = {};
       words.forEach(w => {
@@ -1003,7 +1134,6 @@
         .slice(0, 8)
         .map(([word, count]) => ({ word, count }));
 
-      // 3. Зөв бичих дүрмийн чадвар
       const spellingIssues = [];
       words.forEach(w => {
         const found = SPELLING_RULES.find(r => r.wrong === w && r.wrong !== r.right);
@@ -1011,15 +1141,7 @@
           spellingIssues.push(found);
         }
       });
-      if (/хүүхэдүүд/i.test(cleanText) && !spellingIssues.some(i => i.wrong === 'хүүхэдүүд')) {
-        spellingIssues.push({
-          wrong: 'хүүхэдүүд',
-          right: 'хүүхдүүд',
-          rule: 'Гээгдэх эгшгийн дүрэм ("хүүхэд + ууд" → "хүүхдүүд")'
-        });
-      }
 
-      // 4. Агуулгын тухай зөвлөмж
       const [minW, maxW] = (task?.wordRange || '120-250').split('-').map(n => parseInt(n, 10) || 0);
       const inRange = totalWords >= minW && (maxW === 0 || totalWords <= maxW);
       const hasStructure = paragraphCount >= 3;
@@ -1107,15 +1229,22 @@
         btn.classList.toggle('active', btn.dataset.mode === appState.currentMode);
       });
 
+      document.getElementById('adminInboxBadge').textContent = `${appState.submissions.length}`;
+
+      const adminStatusHtml = appState.isAdminAuthenticated
+        ? `<span class="tag tag-green" style="cursor:pointer;" onclick="switchMode('admin')">Админ: ${escapeHtml(appState.activeAdminEmail || '')}</span>`
+        : `<button class="btn btn-sm btn-accent" onclick="switchMode('admin')">Админ нэвтрэх</button>`;
+
       document.getElementById('topAccountArea').innerHTML = `
         <div class="user-chip">
-          <div class="avatar-circle">${user.avatar || user.name.charAt(0)}</div>
+          <div class="avatar-circle ${appState.isAdminAuthenticated ? 'admin-av' : ''}">${user.avatar || user.name.charAt(0)}</div>
           <div>
             <div style="font-weight:700; line-height:1.15;">${escapeHtml(user.name)}</div>
             <div class="muted" style="font-size:11px;">${escapeHtml(user.email)} • ${escapeHtml(user.group)} • Т-${lvl.level}</div>
           </div>
         </div>
         <button class="btn btn-sm btn-outline" onclick="openAuthModal()">Google-ээр нэвтрэх / Солих</button>
+        ${adminStatusHtml}
       `;
     }
 
@@ -1171,9 +1300,10 @@
           email: emailRaw,
           name: derivedName,
           group: groupRaw,
-          avatar: derivedName.charAt(0).toUpperCase()
+          avatar: derivedName.charAt(0).toUpperCase(),
+          registeredAt: new Date().toISOString()
         };
-      } else if (nameRaw || groupRaw) {
+      } else {
         if (nameRaw) appState.users[emailRaw].name = nameRaw;
         if (groupRaw) appState.users[emailRaw].group = groupRaw;
       }
@@ -1318,11 +1448,8 @@
 
       appState.submissions.unshift(newSub);
       saveState(appState);
-      renderFourAnalysis(newSub);
-      renderMySubmissions();
-      renderTopBar();
-      renderLeaderboardView();
-      renderAdminView();
+      renderAll();
+      alert('Таны эх илгээгдэж, 4 төрлийн шинжилгээ гарлаа. Мөн Админ хэсэгт шинжилгээтэйгээ хамт бүртгэгдлээ.');
     }
 
     function renderFourAnalysis(sub) {
@@ -1356,35 +1483,33 @@
 
       document.getElementById('fourAnalysisContainer').innerHTML = `
         <div style="margin-bottom:10px; font-weight:700;">${escapeHtml(sub.title)} <span class="muted">(${escapeHtml(sub.taskTitle)})</span></div>
-        <div class="grid-2" style="grid-template-columns:1fr; gap:12px;">
-          <div class="analysis-card good">
-            <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">1. Үгийн сангийн судалгаа</div>
-            <div style="font-size:13px; margin-bottom:6px;">
-              Нийт үг: <strong>${a.vocabulary.totalWords}</strong> • Ялгаатай үг: <strong>${a.vocabulary.uniqueWordsCount}</strong> • Баялгийн хувь: <strong>${a.vocabulary.richnessRatio}%</strong>
-            </div>
-            <div class="muted">${escapeHtml(a.vocabulary.note)}</div>
-            ${a.vocabulary.richExamples.length ? `<div style="margin-top:6px; font-size:12px;">Оновчтой үгсийн жишээ: <strong>${a.vocabulary.richExamples.map(escapeHtml).join(', ')}</strong></div>` : ''}
+        <div class="analysis-card good">
+          <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">1. Үгийн сангийн судалгаа</div>
+          <div style="font-size:13px; margin-bottom:6px;">
+            Нийт үг: <strong>${a.vocabulary.totalWords}</strong> • Ялгаатай үг: <strong>${a.vocabulary.uniqueWordsCount}</strong> • Баялгийн хувь: <strong>${a.vocabulary.richnessRatio}%</strong>
           </div>
+          <div class="muted">${escapeHtml(a.vocabulary.note)}</div>
+          ${a.vocabulary.richExamples.length ? `<div style="margin-top:6px; font-size:12px;">Оновчтой үгсийн жишээ: <strong>${a.vocabulary.richExamples.map(escapeHtml).join(', ')}</strong></div>` : ''}
+        </div>
 
-          <div class="analysis-card warn">
-            <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">2. Давхардсан үгийн судалгаа</div>
-            <div class="muted" style="margin-bottom:6px;">${escapeHtml(a.repetition.note)}</div>
-            <div>${repHtml}</div>
-          </div>
+        <div class="analysis-card warn">
+          <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">2. Давхардсан үгийн судалгаа</div>
+          <div class="muted" style="margin-bottom:6px;">${escapeHtml(a.repetition.note)}</div>
+          <div>${repHtml}</div>
+        </div>
 
-          <div class="analysis-card ${a.spelling.issues.length ? 'err' : 'good'}">
-            <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">3. Зөв бичих дүрмийн чадвар</div>
-            <div class="muted" style="margin-bottom:6px;">${escapeHtml(a.spelling.note)}</div>
-            ${spellHtml}
-          </div>
+        <div class="analysis-card ${a.spelling.issues.length ? 'err' : 'good'}">
+          <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">3. Зөв бичих дүрмийн чадвар</div>
+          <div class="muted" style="margin-bottom:6px;">${escapeHtml(a.spelling.note)}</div>
+          ${spellHtml}
+        </div>
 
-          <div class="analysis-card">
-            <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">4. Агуулгын тухай зөвлөмж</div>
-            <div style="font-size:13px; margin-bottom:6px;">
-              Догол мөр: <strong>${a.content.paragraphCount}</strong> • Хэв маяг: <strong>${escapeHtml(a.content.style)}</strong> • Түвшин: <strong>${escapeHtml(lvl.name)}</strong>
-            </div>
-            <ul style="margin:0; padding-left:18px; font-size:13px;">${contentTipsHtml}</ul>
+        <div class="analysis-card">
+          <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">4. Агуулгын тухай зөвлөмж</div>
+          <div style="font-size:13px; margin-bottom:6px;">
+            Догол мөр: <strong>${a.content.paragraphCount}</strong> • Хэв маяг: <strong>${escapeHtml(a.content.style)}</strong> • Түвшин: <strong>${escapeHtml(lvl.name)}</strong>
           </div>
+          <ul style="margin:0; padding-left:18px; font-size:13px;">${contentTipsHtml}</ul>
         </div>
         ${teacherBox}
       `;
@@ -1527,7 +1652,102 @@
       document.getElementById('selectedLeaderDetailCard').classList.add('hidden');
     }
 
+    // --- АДМИН НЭВТРЭЛТ, ЭРХ ОЛГОЛТ, БҮРТГЭЛ БА ИРСЭН ДААЛГАВАР ---
+    function loginAsAdmin() {
+      const emailInput = document.getElementById('adminLoginEmail').value.trim().toLowerCase();
+      const passInput = document.getElementById('adminLoginPass').value.trim();
+
+      const matchedAdmin = appState.admins.find(
+        a => a.email.toLowerCase() === emailInput && a.passcode === passInput
+      );
+
+      if (!matchedAdmin) {
+        alert('Админ имэйл эсвэл нууц түлхүүр буруу байна. (Анхных: admin.tsooj@gmail.com / admin123)');
+        return;
+      }
+
+      appState.isAdminAuthenticated = true;
+      appState.activeAdminEmail = matchedAdmin.email;
+      saveState(appState);
+      renderAll();
+    }
+
+    function logoutAdmin() {
+      appState.isAdminAuthenticated = false;
+      appState.activeAdminEmail = null;
+      saveState(appState);
+      renderAll();
+    }
+
+    function grantAdminRole() {
+      const name = document.getElementById('grantAdminName').value.trim();
+      const email = document.getElementById('grantAdminEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('grantAdminPass').value.trim() || 'admin123';
+
+      if (!email || !email.includes('@')) {
+        alert('Админ эрх өгөх хүний хүчинтэй Google имэйл хаягийг оруулна уу.');
+        return;
+      }
+
+      const existingIdx = appState.admins.findIndex(a => a.email.toLowerCase() === email);
+      const record = {
+        email,
+        name: name || email.split('@')[0],
+        passcode: pass,
+        roleLabel: existingIdx === 0 ? 'Үндсэн Админ' : 'Нэмэлт Админ'
+      };
+
+      if (existingIdx >= 0) {
+        appState.admins[existingIdx] = record;
+      } else {
+        appState.admins.push(record);
+      }
+
+      saveState(appState);
+      document.getElementById('grantAdminName').value = '';
+      document.getElementById('grantAdminEmail').value = '';
+      renderAdminView();
+      alert(`${record.email} хаягт Админ эрх олгогдлоо.`);
+    }
+
+    function revokeAdminRole(email) {
+      if (appState.admins.length <= 1) {
+        alert('Хамгийн багадаа 1 идэвхтэй Админ байх ёстой.');
+        return;
+      }
+      if (email === appState.activeAdminEmail) {
+        alert('Одоо нэвтэрсэн өөрийн Админ эрхийг хасах боломжгүй.');
+        return;
+      }
+      appState.admins = appState.admins.filter(a => a.email !== email);
+      saveState(appState);
+      renderAdminView();
+    }
+
+    function focusSubmissionInEditor(subId) {
+      const sel = document.getElementById('adminSubmissionSelect');
+      sel.value = subId;
+      renderAdminSelectedSubmission();
+      sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
     function renderAdminView() {
+      const loginCard = document.getElementById('adminLoginCard');
+      const dashPanel = document.getElementById('adminDashboardPanel');
+
+      if (!appState.isAdminAuthenticated) {
+        loginCard.classList.remove('hidden');
+        dashPanel.classList.add('hidden');
+        return;
+      }
+
+      loginCard.classList.add('hidden');
+      dashPanel.classList.remove('hidden');
+
+      const currentAdminObj = appState.admins.find(a => a.email === appState.activeAdminEmail);
+      document.getElementById('activeAdminLabel').textContent =
+        `${currentAdminObj ? currentAdminObj.name : appState.activeAdminEmail} (${appState.activeAdminEmail})`;
+
       const totalUsers = Object.keys(appState.users).length;
       const totalSubs = appState.submissions.length;
       const avgScore = totalSubs
@@ -1537,11 +1757,11 @@
 
       document.getElementById('adminKpiGrid').innerHTML = `
         <div class="card" style="margin-bottom:0;">
-          <div class="muted">Бүртгэлтэй Google хэрэглэгч</div>
+          <div class="muted">Бүртгүүлсэн оролцогчид</div>
           <div class="kpi-val">${totalUsers}</div>
         </div>
         <div class="card" style="margin-bottom:0;">
-          <div class="muted">Илгээсэн нийт эх</div>
+          <div class="muted">Ирсэн нийт даалгавар</div>
           <div class="kpi-val">${totalSubs}</div>
         </div>
         <div class="card" style="margin-bottom:0;">
@@ -1553,6 +1773,71 @@
           <div class="kpi-val" style="font-size:18px; margin-top:4px;">${escapeHtml(avgLevel.name)}</div>
         </div>
       `;
+
+      // Илгээгдсэн даалгаврууд + 4 шинжилгээ
+      document.getElementById('inboxCountBadge').textContent = `${appState.submissions.length} даалгавар`;
+      const inboxContainer = document.getElementById('adminSubmissionsInbox');
+      if (!appState.submissions.length) {
+        inboxContainer.innerHTML = `<p class="muted">Одоогоор илгээсэн даалгавар алга байна.</p>`;
+      } else {
+        inboxContainer.innerHTML = appState.submissions.map((sub, idx) => {
+          const sc = getEffectiveScore(sub);
+          const lvl = getLevelByScore(sc);
+          const a = sub.analysis;
+          return `
+            <div class="inbox-item ${idx === 0 ? 'new-sub' : ''}">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
+                <div>
+                  <strong style="font-size:15px; color:var(--primary);">${escapeHtml(sub.title)}</strong>
+                  <div class="muted">Сурагч: <strong>${escapeHtml(sub.name)}</strong> (${escapeHtml(sub.email)}) • Анги: <strong>${escapeHtml(sub.group)}</strong> • Даалгавар: ${escapeHtml(sub.taskTitle)}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span class="tag tag-green">${sc} оноо • ${escapeHtml(lvl.name)}</span>
+                  <button class="btn btn-sm btn-outline" onclick="focusSubmissionInEditor('${sub.id}')">Үнэлэх / Санал бичих</button>
+                </div>
+              </div>
+              <div style="margin:10px 0; padding:10px; background:#fff; border-radius:8px; border:1px solid var(--border); white-space:pre-line; font-size:13px;">${escapeHtml(sub.text)}</div>
+              <div class="grid-2" style="gap:10px; font-size:12px;">
+                <div><strong>1. Үгийн сан:</strong> ${a.vocabulary.totalWords} үг, ${a.vocabulary.uniqueWordsCount} ялгаатай (${a.vocabulary.richnessRatio}%). ${escapeHtml(a.vocabulary.note)}</div>
+                <div><strong>2. Давхардсан үг:</strong> ${a.repetition.repeatedWords.map(r => `${r.word}(${r.count})`).join(', ') || 'Давталт бага'}</div>
+                <div><strong>3. Зөв бичих дүрэм:</strong> ${a.spelling.issues.map(i => `${i.wrong}→${i.right}`).join(', ') || 'Алдаа илрээгүй'}</div>
+                <div><strong>4. Агуулгын зөвлөмж:</strong> ${a.content.suggestions.map(escapeHtml).join(' ')}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Бүртгүүлсэн бүх сурагчдын мэдээлэл ба шинжилгээ
+      const usersList = Object.values(appState.users);
+      document.getElementById('adminStudentsTableBody').innerHTML = usersList.map(u => {
+        const uSubs = appState.submissions.filter(s => s.email === u.email);
+        const bestSc = uSubs.length ? Math.max(...uSubs.map(getEffectiveScore)) : null;
+        const bestLvl = bestSc !== null ? getLevelByScore(bestSc) : null;
+        const latest = uSubs[0];
+        return `
+          <tr>
+            <td><strong>${escapeHtml(u.name)}</strong></td>
+            <td>${escapeHtml(u.email)}</td>
+            <td>${escapeHtml(u.group)}</td>
+            <td>${uSubs.length} эх</td>
+            <td>${bestSc !== null ? `<span class="tag tag-green">${bestSc} оноо • Т-${bestLvl.level}</span>` : `<span class="muted">Эх илгээгээгүй</span>`}</td>
+            <td>${latest ? `<button class="btn btn-sm btn-outline" onclick="focusSubmissionInEditor('${latest.id}')">Анализ харах</button>` : '—'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Админ эрхтэй хүмүүсийн жагсаалт
+      document.getElementById('adminRoleList').innerHTML = appState.admins.map(a => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border:1px solid var(--border); border-radius:9px; margin-bottom:6px; background:var(--bg); font-size:13px;">
+          <div>
+            <strong>${escapeHtml(a.name)}</strong> — <span>${escapeHtml(a.email)}</span>
+            <span class="tag" style="margin-left:6px;">${escapeHtml(a.roleLabel)}</span>
+            <span class="muted" style="margin-left:6px;">(Түлхүүр: ${escapeHtml(a.passcode)})</span>
+          </div>
+          <button class="btn btn-sm btn-outline" onclick="revokeAdminRole('${escapeAttr(a.email)}')">Эрх хасах</button>
+        </div>
+      `).join('');
 
       const selectEl = document.getElementById('adminSubmissionSelect');
       const prevVal = selectEl.value;
@@ -1644,7 +1929,7 @@
     }
 
     function renderAdminCharts() {
-      if (typeof Chart === 'undefined') return;
+      if (typeof Chart === 'undefined' || !appState.isAdminAuthenticated) return;
 
       const ranked = getRankedParticipants();
       const labels = ranked.map(r => r.name);
